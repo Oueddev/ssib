@@ -178,7 +178,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <h2>Le catalogue</h2>
       <p>Matériel disponible en boutique. Les prix dépendent des quantités et du conditionnement : demandez un devis, nous répondons sur WhatsApp.</p>
     </div>
-    <div class="cards">
+    <div class="cards" id="cards">
       <article class="card">
         <figure><img src="img/boule-afo.jpg" alt="Boule extinctrice AFO" loading="lazy"></figure>
         <div class="card-body">
@@ -350,6 +350,32 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"LocalBusiness","name":"SSIB — Service de Sécurité Incendie du Burkina","description":"Vente et installation de matériel de sécurité incendie, formation et entretien.","telephone":"+22675494346","areaServed":["Ouagadougou","Bobo-Dioulasso"],"employee":"OUEDRAOGO Amado"}
+</script>
+
+<script>
+(function(){
+  var box = document.getElementById('cards');
+  if(!box) return;
+  fetch('products.json?t=' + Date.now()).then(function(r){
+    return r.ok ? r.json() : [];
+  }).then(function(list){
+    if(!Array.isArray(list) || !list.length) return;
+    box.innerHTML = list.map(function(p){
+      var nom = (p.nom||'').replace(/[<>&]/g, function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;'}[c];});
+      var prix = p.prix ? (Number(p.prix).toLocaleString('fr-FR') + ' FCFA') : 'Prix sur demande';
+      var q = encodeURIComponent('Bonjour SSIB, je souhaite un devis pour : ' + (p.nom||'') + (p.spec ? ' (' + p.spec + ')' : '') + '.');
+      return '<article class="card">' +
+        '<figure>' + (p.image ? '<img src="' + p.image + '" alt="' + nom + '" loading="lazy">' : '') + '</figure>' +
+        '<div class="card-body">' +
+          '<div class="tag">' + (p.spec || p.cat || 'Produit') + '</div>' +
+          '<h3>' + nom + '</h3>' +
+          '<p>' + (p.desc || '') + '</p>' +
+          '<div class="card-foot"><span class="price">' + prix + '</span>' +
+          '<a class="mini" href="https://wa.me/22675494346?text=' + q + '" target="_blank" rel="noopener">Demander</a></div>' +
+        '</div></article>';
+    }).join('');
+  }).catch(function(){});
+})();
 </script>
 </body>
 </html>
