@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SSIB — Espace de gestion</title>
+<link rel="icon" href="img/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--rouge:#D21F26;--noir:#0D0D0D;--sable:#F5F2EC;--gris:#6B6A66}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--sable);color:var(--noir);line-height:1.55;padding:22px 16px 60px}
+h1,h2{font-family:'Anton',sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.02em;line-height:1}
+.card{max-width:860px;margin:0 auto 18px;background:#fff;border:1px solid #E4DFD5;border-radius:10px;padding:22px}
+h1{font-size:26px;display:flex;align-items:center;gap:10px}
+h1 img{width:38px;height:38px;object-fit:contain}
+h2{font-size:17px;margin-bottom:12px}
+p.hint{font-size:13px;color:var(--gris);margin-bottom:14px}
+label{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--gris);margin:12px 0 5px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #D9D3C7;border-radius:6px;font-family:inherit;font-size:15px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--rouge);outline-offset:-1px;border-color:var(--rouge)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--rouge);color:#fff;border:0;border-radius:6px;padding:13px 20px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+.btn.ghost{background:#fff;color:var(--noir);border:1px solid #D9D3C7}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.list{margin-top:8px;display:grid;gap:8px}
+.item{display:flex;gap:10px;align-items:center;border:1px solid #EDE8DE;border-radius:8px;padding:8px}
+.item img{width:54px;height:54px;object-fit:cover;border-radius:4px;background:#eee;flex:none}
+.item .t{flex:1;font-size:14px}
+.item .t small{display:block;color:var(--gris);font-size:12px}
+.item button{background:none;border:0;color:var(--rouge);font-weight:700;cursor:pointer;font-size:12px}
+.hide{display:none!important}
+.msg{margin-top:12px;font-size:13.5px;padding:10px 12px;border-radius:6px}
+.ok{background:#E9F7EC;color:#17692C}
+.err{background:#FDECEC;color:#8C1218}
+footer{text-align:center;font-size:11.5px;color:#9A968E;margin-top:24px}
+@media(max-width:600px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="card" id="gate">
+  <h1><img src="img/logo.png" alt=""> Espace de gestion</h1>
+  <p class="hint" style="margin-top:12px">Réservé à l'équipe SSIB. Saisissez le code d'accès de la société.</p>
+  <label for="pw">Code d'accès</label>
+  <input id="pw" type="password" autocomplete="current-password" placeholder="••••••••">
+  <p style="margin-top:16px"><button class="btn" id="go">Entrer</button></p>
+  <div id="gateMsg"></div>
+  <footer>SSIB — Service de Sécurité Incendie du Burkina</footer>
+</div>
+
+<div id="app" class="hide">
+  <div class="card">
+    <h1><img src="img/logo.png" alt=""> Gestion du catalogue</h1>
+    <p class="hint" style="margin-top:12px">Ajoutez un produit : photo, nom, caractéristique, prix. Laissez le prix vide pour afficher « Prix sur demande ».</p>
+    <div class="row">
+      <div><label for="nom">Nom du produit</label><input id="nom" placeholder="Extincteur poudre 9 kg"></div>
+      <div><label for="spec">Caractéristique</label><input id="spec" placeholder="ABC — NF"></div>
+      <div><label for="prix">Prix en FCFA (facultatif)</label><input id="prix" inputmode="numeric" placeholder="ex. 25 000"></div>
+      <div><label for="cat">Catégorie</label>
+        <select id="cat"><option>Extincteurs</option><option>RIA</option><option>Signalétique</option><option>EPI</option><option>Formation</option><option>Entretien</option><option>Autre</option></select>
+      </div>
+    </div>
+    <label for="desc">Description courte</label>
+    <textarea id="desc" rows="3" placeholder="À quoi sert ce produit, pour quels locaux."></textarea>
+    <label for="photo">Photo</label>
+    <input id="photo" type="file" accept="image/*">
+    <p style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn" id="add">Ajouter au catalogue</button>
+      <button class="btn ghost" id="publish">Publier en ligne</button>
+    </p>
+    <div id="msg"></div>
+  </div>
+
+  <div class="card">
+    <h2>Produits en ligne</h2>
+    <div class="list" id="list"><p class="hint">Chargement…</p></div>
+  </div>
+
+  <div class="card">
+    <h2>Périphérique de publication</h2>
+    <p class="hint">Une seule fois par téléphone ou ordinateur : collez la clé de publication fournie par Massoud, puis enregistrez.</p>
+    <label for="token">Clé de publication GitHub</label>
+    <input id="token" type="password" placeholder="github_pat_...">
+    <p style="margin-top:14px"><button class="btn ghost" id="saveToken">Enregistrer la clé</button> <button class="btn ghost" id="forget">Oublier ce périphérique</button></p>
+  </div>
+
+  <footer>Espace privé — ne pas partager ce lien.</footer>
+</div>
+
+<script>
+const REPO = 'Oueddev/ssib-securite-incendie';
+const BRANCH = 'main';
+const PASS = 'SSIB2026';        // code d'accès de l'équipe
+const API = 'https://api.github.com/repos/' + REPO + '/contents/';
+const KEY = 'ssib_admin_ok';
+
+const $ = s => document.querySelector(s);
+const enc = s => btoa(unescape(encodeURIComponent(s)));
+const dec = s => decodeURIComponent(escape(atob(s.replace(/\n/g, ''))));
+
+function token(){ return localStorage.getItem('ssib_token') || ''; }
+
+async function apiGet(path){
+  const r = await fetch(API + path + '?ref=' + BRANCH + '&t=' + Date.now(), {headers: token() ? {Authorization:'Bearer ' + token()} : {}});
+  if(r.status === 404) return null;
+  if(!r.ok) throw new Error('Lecture impossible (' + r.status + ')');
+  return r.json();
+}
+async function apiPut(path, base64, message, sha){
+  const body = {message, content: base64, branch: BRANCH};
+  if(sha) body.sha = sha;
+  const r = await fetch(API + path, {
+    method:'PUT',
+    headers: {'Authorization':'Bearer ' + token(), 'Content-Type':'application/json'},
+    body: JSON.stringify(body)
+  });
+  if(!r.ok){ const t = await r.text(); throw new Error('Écriture impossible (' + r.status + ') ' + t.slice(0,120)); }
+  return r.json();
+}
+
+// ---- accès
+if(localStorage.getItem(KEY) === 'yes'){ openApp(); }
+$('#go').onclick = () => {
+  if($('#pw').value.trim().toUpperCase() === PASS){
+    localStorage.setItem(KEY,'yes'); openApp();
+  } else {
+    $('#gateMsg').innerHTML = '<div class="msg err">Code incorrect.</div>';
+  }
+};
+function openApp(){
+  $('#gate').classList.add('hide');
+  $('#app').classList.remove('hide');
+  $('#token').value = token();
+  load();
+}
+
+// ---- données
+let products = [];
+let shaFile = null;
+
+async function load(){
+  try{
+    const f = await apiGet('products.json');
+    if(f){ shaFile = f.sha; products = JSON.parse(dec(f.content)); }
+    else { products = []; }
+    render();
+  }catch(e){ note(e.message, true); }
+}
+function render(){
+  const l = $('#list');
+  if(!products.length){ l.innerHTML = '<p class="hint">Aucun produit pour le moment. Le catalogue actuel reste affiché sur le site.</p>'; return; }
+  l.innerHTML = products.map((p,i) => `
+    <div class="item">
+      ${p.image ? '<img src="' + p.image + '" alt="">' : '<img alt="">'}
+      <div class="t"><b>${p.nom}</b><small>${p.spec || ''} ${p.prix ? '· ' + p.prix + ' FCFA' : '· prix sur demande'}</small></div>
+      <button data-i="${i}">Retirer</button>
+    </div>`).join('');
+  l.querySelectorAll('button').forEach(b => b.onclick = () => {
+    products.splice(+b.dataset.i,1); render();
+  });
+}
+
+function note(t, bad){
+  $('#msg').innerHTML = '<div class="msg ' + (bad ? 'err' : 'ok') + '">' + t + '</div>';
+}
+
+// ---- ajout
+let pendingImage = null;
+
+$('#photo').onchange = e => {
+  const f = e.target.files[0];
+  if(!f) return;
+  if(f.size > 4*1024*1024){ note('Photo trop lourde (4 Mo maximum).', true); e.target.value=''; return; }
+  const img = new Image();
+  const fr = new FileReader();
+  fr.onload = () => {
+    img.onload = () => {
+      const max = 1200, sc = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width*sc); c.height = Math.round(img.height*sc);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      pendingImage = c.toDataURL('image/jpeg', 0.82);
+      note('Photo prête.');
+    };
+    img.src = fr.result;
+  };
+  fr.readAsDataURL(f);
+};
+
+$('#add').onclick = async () => {
+  const nom = $('#nom').value.trim();
+  if(!nom){ note('Indiquez au moins le nom du produit.', true); return; }
+  products.push({
+    nom,
+    spec: $('#spec').value.trim(),
+    prix: $('#prix').value.replace(/[^0-9]/g,''),
+    cat: $('#cat').value,
+    desc: $('#desc').value.trim(),
+    image: ''
+  });
+  const idx = products.length - 1;
+
+  if(pendingImage && token()){
+    try{
+      $('#add').disabled = true;
+      const slug = nom.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+      const path = 'img/produits/' + Date.now() + '-' + slug + '.jpg';
+      const old = await apiGet(path);
+      await apiPut(path, pendingImage.split(',')[1], 'SSIB : photo ' + nom, old ? old.sha : null);
+      products[idx].image = path;
+      pendingImage = null;
+    }catch(e){ note('Photo non envoyée : ' + e.message, true); }
+    finally{ $('#add').disabled = false; }
+  }
+
+  render();
+  ['#nom','#spec','#prix','#desc'].forEach(s => $(s).value = '');
+  $('#photo').value = '';
+  note('Produit ajouté. Cliquez sur « Publier en ligne » pour le mettre sur le site.');
+};
+
+$('#publish').onclick = async () => {
+  if(!token()){ note('Enregistrez d\'abord la clé de publication, en bas de la page.', true); return; }
+  try{
+    $('#publish').disabled = true;
+    note('Publication en cours…');
+    const fresh = await apiGet('products.json');
+    await apiPut('products.json', enc(JSON.stringify(products, null, 2)), 'SSIB : mise à jour du catalogue', fresh ? fresh.sha : null);
+    shaFile = null;
+    note('Catalogue publié. Il apparaît sur le site dans une minute.');
+  }catch(e){ note(e.message, true); }
+  finally{ $('#publish').disabled = false; }
+};
+
+$('#saveToken').onclick = () => { localStorage.setItem('ssib_token', $('#token').value.trim()); note('Clé enregistrée sur ce périphérique.'); };
+$('#forget').onclick = () => { localStorage.removeItem('ssib_token'); localStorage.removeItem(KEY); location.reload(); };
+</script>
+</body>
+</html>
